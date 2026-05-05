@@ -1,0 +1,87 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}{{ otro_usuario.username }} - Mensajes{% endblock %}
+
+{% block page_content %}
+<div class="d-flex" style="min-height: calc(100vh - 60px);">
+  <div class="ig-msg-sidebar p-3">
+    <h5 class="mb-4 fw-semibold">{{ request.user.username }}</h5>
+    <h6 class="text-muted mb-3" style="font-size: 0.85rem;">Mensajes</h6>
+    {% for c in conversaciones %}
+    <a href="{% url 'messages_app:chat' username=c.otro.username %}" class="d-flex align-items-center gap-3 p-2 text-decoration-none {% if c.otro == otro_usuario %}bg-secondary bg-opacity-25{% endif %}" style="color: var(--ig-text); border-radius: 8px;">
+      {% if c.otro.perfil.foto %}
+      <img src="{{ c.otro.perfil.foto.url }}" class="ig-avatar" style="width: 56px; height: 56px;">
+      {% else %}
+      <div class="ig-avatar bg-secondary" style="width: 56px; height: 56px;"></div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">{{ c.otro.username }}</span>
+          {% if c.no_leidos > 0 %}
+          <span class="ig-nav-badge">{{ c.no_leidos }}</span>
+          {% endif %}
+        </div>
+        <div class="text-muted small">{{ c.ultimo_mensaje.texto|truncatechars:30|default:"Sin mensajes" }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="ig-msg-chat">
+    <div class="p-3 border-bottom d-flex align-items-center gap-3" style="border-color: var(--ig-border) !important;">
+      {% if otro_usuario.perfil.foto %}
+      <img src="{{ otro_usuario.perfil.foto.url }}" class="ig-avatar">
+      {% else %}
+      <div class="ig-avatar bg-secondary"></div>
+      {% endif %}
+      <span class="fw-semibold">{{ otro_usuario.username }}</span>
+    </div>
+
+    <div class="flex-grow-1 p-4 d-flex flex-column overflow-auto" style="max-height: calc(100vh - 180px);">
+      {% if conversacion.estado == "pendiente" %}
+        {% with ultimo=conversacion.mensajes.last %}
+          {% if ultimo and ultimo.remitente != request.user %}
+          <div class="alert alert-warning text-center my-auto">
+            <strong>{{ otro_usuario.username }}</strong> (un usuario al que no sigues) quiere mandarte un mensaje.
+            <div class="mt-3 d-flex justify-content-center gap-2">
+              <a href="{% url 'messages_app:aceptar' conversacion_id=conversacion.id %}" class="btn ig-btn-primary">Aceptar</a>
+              <a href="{% url 'messages_app:rechazar' conversacion_id=conversacion.id %}" class="btn btn-outline-danger">Rechazar</a>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center text-muted my-auto">
+            <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+            <p class="mt-2">Esperando a que {{ otro_usuario.username }} acepte tu solicitud de mensaje.</p>
+          </div>
+          {% endif %}
+        {% endwith %}
+      {% elif conversacion.estado == "bloqueada" %}
+        <div class="text-center text-muted my-auto">
+          <i class="bi bi-slash-circle" style="font-size: 2rem;"></i>
+          <p class="mt-2">No puedes enviar mensajes a esta conversación.</p>
+        </div>
+      {% else %}
+        {% for msg in mensajes %}
+          {% if msg.remitente == request.user %}
+          <div class="ig-msg-bubble-me">{{ msg.texto }}</div>
+          {% else %}
+          <div class="ig-msg-bubble-other">{{ msg.texto }}</div>
+          {% endif %}
+        {% empty %}
+          <div class="text-center text-muted mt-5">Sin mensajes aún. ¡Empieza la conversación!</div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if conversacion.estado == "aceptada" %}
+    <div class="p-3 border-top" style="border-color: var(--ig-border) !important;">
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="text" name="texto" class="ig-input flex-grow-1" placeholder="Mensaje..." autocomplete="off" required>
+        <button type="submit" class="btn ig-btn-primary">Enviar</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

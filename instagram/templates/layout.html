@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block head_title %}Instagram{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --ig-bg: #000;
+      --ig-surface: #000;
+      --ig-border: #262626;
+      --ig-text: #f5f5f5;
+      --ig-muted: #a8a8a8;
+      --ig-primary: #0095f6;
+      --ig-hover: #1a1a1a;
+      --ig-sidebar-w: 244px;
+    }
+    body {
+      background-color: var(--ig-bg);
+      color: var(--ig-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+    }
+    .ig-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .ig-sidebar {
+      width: var(--ig-sidebar-w);
+      border-right: 1px solid var(--ig-border);
+      padding: 8px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 1000;
+    }
+    .ig-sidebar .logo {
+      font-family: 'Brush Script MT', cursive;
+      font-size: 1.8rem;
+      padding: 25px 12px 16px;
+      color: var(--ig-text);
+      text-decoration: none;
+      display: block;
+    }
+    .ig-sidebar .logo-icon {
+      display: none;
+      font-size: 1.5rem;
+      padding: 25px 12px;
+      color: var(--ig-text);
+    }
+    .ig-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      margin: 2px 0;
+      border-radius: 8px;
+      color: var(--ig-text);
+      text-decoration: none;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+    .ig-nav-item:hover {
+      background: var(--ig-hover);
+      color: var(--ig-text);
+    }
+    .ig-nav-item i {
+      font-size: 1.5rem;
+    }
+    .ig-nav-item img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .ig-nav-badge {
+      background: #ed4956;
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: auto;
+    }
+    .ig-main {
+      margin-left: var(--ig-sidebar-w);
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+    .ig-feed {
+      max-width: 630px;
+      width: 100%;
+      padding: 30px 20px 0;
+    }
+    .ig-rightbar {
+      width: 319px;
+      padding: 30px 0 0 64px;
+      display: none;
+    }
+    @media (min-width: 1160px) {
+      .ig-rightbar { display: block; }
+    }
+    .ig-card {
+      background: var(--ig-surface);
+      border: 1px solid var(--ig-border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .ig-story-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    }
+    .ig-story-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--ig-bg);
+      object-fit: cover;
+    }
+    .ig-story-ring-seen {
+      background: #8e8e8e;
+    }
+    .ig-post-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 12px;
+    }
+    .ig-post-header img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .ig-post-img {
+      width: 100%;
+      max-height: 585px;
+      object-fit: cover;
+    }
+    .ig-post-actions {
+      padding: 12px 16px 0;
+      font-size: 1.5rem;
+    }
+    .ig-post-actions a, .ig-post-actions i, .ig-post-actions button, .ig-post-actions .save-btn {
+      color: var(--ig-text);
+      margin-right: 16px;
+      cursor: pointer;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .ig-post-actions button, .ig-post-actions .save-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .ig-post-actions a:hover, .ig-post-actions i:hover, .ig-post-actions button:hover, .ig-post-actions .save-btn:hover {
+      opacity: 0.7;
+    }
+    .ig-post-liked { color: #ed4956 !important; }
+    .ig-post-caption {
+      padding: 0 16px 16px;
+      font-size: 0.9rem;
+    }
+    .ig-post-caption strong {
+      margin-right: 6px;
+    }
+    .ig-time {
+      color: var(--ig-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 0 16px 16px;
+    }
+    .ig-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #333;
+    }
+    .ig-avatar-lg {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #333;
+    }
+    .ig-btn-primary {
+      background: var(--ig-primary);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 16px;
+      border-radius: 8px;
+    }
+    .ig-btn-outline {
+      background: transparent;
+      border: 1px solid var(--ig-border);
+      color: var(--ig-text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 16px;
+      border-radius: 8px;
+    }
+    .ig-input {
+      background: var(--ig-hover);
+      border: 1px solid var(--ig-border);
+      color: var(--ig-text);
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    .ig-input:focus {
+      outline: none;
+      border-color: #555;
+    }
+    .ig-auth-box {
+      background: var(--ig-surface);
+      border: 1px solid var(--ig-border);
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 10px;
+      max-width: 350px;
+    }
+    .ig-auth-box .brand {
+      font-family: 'Brush Script MT', cursive;
+      font-size: 3rem;
+      margin-bottom: 30px;
+    }
+    .ig-auth-sep {
+      display: flex;
+      align-items: center;
+      color: var(--ig-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .ig-auth-sep::before, .ig-auth-sep::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--ig-border);
+    }
+    .ig-auth-sep span { padding: 0 16px; }
+    .ig-link { color: var(--ig-primary); text-decoration: none; font-weight: 600; }
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .ig-grid-item {
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .ig-grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ig-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      color: #fff;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .ig-grid-item:hover .ig-grid-overlay { opacity: 1; }
+    .ig-msg-sidebar {
+      width: 350px;
+      border-right: 1px solid var(--ig-border);
+      min-height: calc(100vh - 60px);
+    }
+    .ig-msg-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .ig-msg-bubble-me {
+      background: var(--ig-primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 18px;
+      align-self: flex-end;
+      max-width: 60%;
+      margin-bottom: 8px;
+    }
+    .ig-msg-bubble-other {
+      background: var(--ig-hover);
+      color: var(--ig-text);
+      padding: 10px 14px;
+      border-radius: 18px;
+      align-self: flex-start;
+      max-width: 60%;
+      margin-bottom: 8px;
+    }
+    footer.ig-footer {
+      color: var(--ig-muted);
+      font-size: 0.7rem;
+      padding: 40px 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  {% include '_includes/_menu_principal.html' %}
+
+  <div class="ig-layout">
+    <div class="ig-main">
+      <div class="ig-feed">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block page_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  {% include '_includes/_footer_principal.html' %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // CSRF token helper for Django AJAX
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.like-btn');
+      if (!btn) return;
+      e.preventDefault();
+
+      const postId = btn.dataset.postId;
+      const icon = btn.querySelector('.like-icon');
+      const countEl = document.querySelector('.like-count[data-post-id="' + postId + '"]');
+      const isLiked = btn.dataset.liked === 'true';
+
+      fetch('/explore/p/' + postId + '/like/ajax/', {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.liked) {
+          icon.classList.remove('bi-heart');
+          icon.classList.add('bi-heart-fill', 'ig-post-liked');
+          btn.dataset.liked = 'true';
+        } else {
+          icon.classList.remove('bi-heart-fill', 'ig-post-liked');
+          icon.classList.add('bi-heart');
+          btn.dataset.liked = 'false';
+        }
+        if (countEl) {
+          countEl.textContent = data.count + ' Me gusta';
+        }
+      })
+      .catch(() => {
+        // silent fail
+      });
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target.closest('.comment-form');
+      if (!form) return;
+      e.preventDefault();
+
+      const postId = form.dataset.postId;
+      const input = form.querySelector('input[name="texto"]');
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const formData = new FormData();
+      formData.append('texto', texto);
+
+      fetch('/explore/p/' + postId + '/comment/ajax/', {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: formData,
+      })
+      .then(r => r.json())
+      .then(data => {
+        input.value = '';
+
+        const detailList = document.querySelector('.flex-grow-1.p-3.overflow-auto');
+        if (detailList) {
+          const p = document.createElement('p');
+          p.className = 'mb-2 small';
+          p.innerHTML = '<strong>' + data.usuario + '</strong> ' + data.texto + ' <span class="text-muted" style="font-size: 0.65rem;">' + data.creado + '</span>';
+          detailList.appendChild(p);
+          detailList.scrollTop = detailList.scrollHeight;
+        }
+
+        const homeList = document.querySelector('.comment-list[data-post-id="' + postId + '"]');
+        if (homeList) {
+          const p = document.createElement('p');
+          p.className = 'mb-1 small';
+          p.innerHTML = '<strong>' + data.usuario + '</strong> ' + data.texto;
+          homeList.appendChild(p);
+        }
+
+        const countLink = document.querySelector('.comment-count-link[data-post-id="' + postId + '"]');
+        if (countLink) {
+          const current = countLink.textContent.match(/\d+/);
+          const newCount = current ? parseInt(current[0]) + 1 : 1;
+          countLink.textContent = 'Ver los ' + newCount + ' comentarios';
+        }
+      })
+      .catch(() => {});
+    });
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.save-btn');
+      if (!btn) return;
+      e.preventDefault();
+
+      const postId = btn.dataset.postId;
+      const icon = btn.querySelector('.save-icon');
+
+      fetch('/explore/p/' + postId + '/save/ajax/', {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.saved) {
+          icon.classList.remove('bi-bookmark');
+          icon.classList.add('bi-bookmark-fill');
+          btn.dataset.saved = 'true';
+        } else {
+          icon.classList.remove('bi-bookmark-fill');
+          icon.classList.add('bi-bookmark');
+          btn.dataset.saved = 'false';
+        }
+      })
+      .catch(() => {});
+    });
+  </script>
+</body>
+</html>

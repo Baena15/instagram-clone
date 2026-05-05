@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Buscar - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="mt-4">
+  <form method="get" action="{% url 'profile:buscar' %}" class="mb-4">
+    <div class="input-group">
+      <span class="input-group-text bg-transparent border-0" style="color: var(--ig-muted);">
+        <i class="bi bi-search"></i>
+      </span>
+      <input type="text" name="q" class="ig-input border-0" placeholder="Buscar usuarios..." value="{{ query }}" autofocus>
+    </div>
+  </form>
+
+  {% if query %}
+    <h6 class="text-muted mb-3" style="font-size: 0.85rem;">Resultados para "{{ query }}"</h6>
+    {% for perfil in resultados %}
+    <div class="d-flex align-items-center justify-content-between mb-3 p-3" style="border: 1px solid var(--ig-border); border-radius: 8px;">
+      <div class="d-flex align-items-center gap-3">
+        {% if perfil.foto %}
+        <img src="{{ perfil.foto.url }}" class="ig-avatar" style="width: 44px; height: 44px;" alt="{{ perfil.usuario.username }}">
+        {% else %}
+        <div class="ig-avatar bg-secondary" style="width: 44px; height: 44px;"></div>
+        {% endif %}
+        <div>
+          <a href="{% url 'profile:detail' username=perfil.usuario.username %}" class="text-decoration-none fw-semibold text-white">
+            {{ perfil.usuario.username }}
+          </a>
+          <p class="text-muted small mb-0">{{ perfil.usuario.publicaciones.count }} publicaciones · {{ perfil.usuario.seguidores.count }} seguidores</p>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'messages_app:chat' username=perfil.usuario.username %}" class="btn ig-btn-primary btn-sm">Enviar mensaje</a>
+        <a href="{% url 'profile:detail' username=perfil.usuario.username %}" class="btn ig-btn-outline btn-sm">Ver perfil</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-search" style="font-size: 3rem;"></i>
+      <p class="mt-3">No se encontraron usuarios.</p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-search" style="font-size: 3rem;"></i>
+      <p class="mt-3">Busca usuarios por nombre o username</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

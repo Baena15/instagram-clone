@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Registro - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="ig-auth-box">
+    <h1 class="brand">Instagram</h1>
+    <p class="text-muted small">Regístrate para ver fotos y videos de tus amigos.</p>
+
+    {% if form.errors %}
+      <div class="alert alert-danger text-start small py-2">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}
+            <div>• {{ error }}</div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="username" class="ig-input mb-2" placeholder="Nombre de usuario" value="{{ form.username.value|default:'' }}" required autofocus>
+      <input type="password" name="password1" class="ig-input mb-2" placeholder="Contraseña" required>
+      <input type="password" name="password2" class="ig-input mb-3" placeholder="Confirma la contraseña" required>
+      <button type="submit" class="btn ig-btn-primary w-100">Registrarse</button>
+    </form>
+    <div class="ig-auth-sep"><span>O</span></div>
+    <p class="mb-0">¿Tienes una cuenta? <a href="{% url 'users:login' %}" class="ig-link">Inicia sesión</a></p>
+  </div>
+</div>
+{% endblock %}

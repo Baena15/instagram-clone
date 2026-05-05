@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Mensajes - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="d-flex" style="min-height: calc(100vh - 60px);">
+  <div class="ig-msg-sidebar p-3">
+    <h5 class="mb-4 fw-semibold">{{ request.user.username }}</h5>
+
+    {% if solicitudes %}
+    <h6 class="text-muted mb-3" style="font-size: 0.85rem;">SOLICITUDES DE MENSAJE</h6>
+    {% for c in solicitudes %}
+    <div class="d-flex align-items-center gap-3 p-2 mb-2" style="color: var(--ig-text); border-radius: 8px; background: rgba(237,73,86,0.1); border: 1px solid rgba(237,73,86,0.3);">
+      {% if c.otro.perfil.foto %}
+      <img src="{{ c.otro.perfil.foto.url }}" class="ig-avatar" style="width: 56px; height: 56px;">
+      {% else %}
+      <div class="ig-avatar bg-secondary" style="width: 56px; height: 56px;"></div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{{ c.otro.username }}</div>
+        <div class="text-muted small">{{ c.ultimo_mensaje.texto|truncatechars:30|default:"Sin mensajes" }}</div>
+        <div class="d-flex gap-2 mt-2">
+          <a href="{% url 'messages_app:aceptar' conversacion_id=c.id %}" class="btn btn-sm ig-btn-primary">Aceptar</a>
+          <a href="{% url 'messages_app:rechazar' conversacion_id=c.id %}" class="btn btn-sm btn-outline-danger">Rechazar</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if enviadas %}
+    <h6 class="text-muted mb-3" style="font-size: 0.85rem;">ESPERANDO RESPUESTA</h6>
+    {% for c in enviadas %}
+    <a href="{% url 'messages_app:chat' username=c.otro.username %}" class="d-flex align-items-center gap-3 p-2 text-decoration-none mb-2" style="color: var(--ig-text); border-radius: 8px; background: rgba(0,149,246,0.1); border: 1px solid rgba(0,149,246,0.3);">
+      {% if c.otro.perfil.foto %}
+      <img src="{{ c.otro.perfil.foto.url }}" class="ig-avatar" style="width: 56px; height: 56px;">
+      {% else %}
+      <div class="ig-avatar bg-secondary" style="width: 56px; height: 56px;"></div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{{ c.otro.username }}</div>
+        <div class="text-muted small">{{ c.ultimo_mensaje.texto|truncatechars:30|default:"Sin mensajes" }}</div>
+        <div class="small" style="color: var(--ig-primary);">Esperando respuesta...</div>
+      </div>
+    </a>
+    {% endfor %}
+    {% endif %}
+
+    <h6 class="text-muted mb-3" style="font-size: 0.85rem;">MENSAJES</h6>
+    {% for c in aceptadas %}
+    <a href="{% url 'messages_app:chat' username=c.otro.username %}" class="d-flex align-items-center gap-3 p-2 text-decoration-none" style="color: var(--ig-text); border-radius: 8px;">
+      {% if c.otro.perfil.foto %}
+      <img src="{{ c.otro.perfil.foto.url }}" class="ig-avatar" style="width: 56px; height: 56px;">
+      {% else %}
+      <div class="ig-avatar bg-secondary" style="width: 56px; height: 56px;"></div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">{{ c.otro.username }}</span>
+          {% if c.no_leidos > 0 %}
+          <span class="ig-nav-badge">{{ c.no_leidos }}</span>
+          {% endif %}
+        </div>
+        <div class="text-muted small">{{ c.ultimo_mensaje.texto|truncatechars:30|default:"Sin mensajes" }}</div>
+      </div>
+    </a>
+    {% empty %}
+    <p class="text-muted small">No tienes conversaciones.</p>
+    {% endfor %}
+  </div>
+
+  <div class="ig-msg-chat align-items-center justify-content-center d-flex flex-column" style="flex:1;">
+    <i class="bi bi-send" style="font-size: 4rem; color: var(--ig-muted);"></i>
+    <h4 class="mt-3">Tus mensajes</h4>
+    <p class="text-muted">Envía fotos y mensajes privados a un amigo o grupo.</p>
+    <a href="{% url 'profile:buscar' %}" class="btn ig-btn-primary">Enviar mensaje</a>
+  </div>
+</div>
+{% endblock %}

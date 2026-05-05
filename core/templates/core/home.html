@@ -1,0 +1,110 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Instagram{% endblock %}
+
+{% block page_content %}
+{% if user.is_authenticated %}
+<!-- Stories -->
+<div class="d-flex gap-4 pb-3 mb-2 overflow-auto">
+  {% for perfil in perfiles|slice:":8" %}
+  <div class="text-center flex-shrink-0">
+    <div class="ig-story-ring mx-auto mb-1">
+      {% if perfil.foto %}
+      <img src="{{ perfil.foto.url }}" alt="{{ perfil.usuario.username }}">
+      {% else %}
+      <div class="w-100 h-100 rounded-circle bg-secondary"></div>
+      {% endif %}
+    </div>
+    <small class="text-truncate d-block" style="max-width: 64px; font-size: 0.7rem;">{{ perfil.usuario.username }}</small>
+  </div>
+  {% empty %}
+  <div class="text-center text-muted w-100 py-3">No hay historias aún</div>
+  {% endfor %}
+</div>
+
+<!-- Feed -->
+{% for publicacion in publicaciones %}
+<div class="ig-card">
+  <div class="ig-post-header">
+    <div class="ig-story-ring" style="width: 40px; height: 40px;">
+      {% if publicacion.autor.perfil.foto %}
+      <img src="{{ publicacion.autor.perfil.foto.url }}" alt="{{ publicacion.autor.username }}">
+      {% else %}
+      <div class="w-100 h-100 rounded-circle bg-secondary"></div>
+      {% endif %}
+    </div>
+    <a href="{% url 'profile:detail' username=publicacion.autor.username %}" class="text-decoration-none fw-semibold text-white">
+      {{ publicacion.autor.username }}
+    </a>
+    <i class="bi bi-three-dots ms-auto" style="cursor: pointer;"></i>
+  </div>
+  {% if publicacion.imagen %}
+  <img src="{{ publicacion.imagen.url }}" class="ig-post-img" alt="Publicación">
+  {% endif %}
+  <div class="ig-post-actions">
+    {% if user.is_authenticated %}
+      <button type="button" class="like-btn" data-post-id="{{ publicacion.id }}" data-liked="{% if publicacion.dio_me_gusta %}true{% else %}false{% endif %}">
+        <i class="bi bi-heart{% if publicacion.dio_me_gusta %}-fill ig-post-liked{% endif %} like-icon"></i>
+      </button>
+    {% else %}
+      <i class="bi bi-heart"></i>
+    {% endif %}
+    <a href="{% url 'posts:post:detail' pk=publicacion.pk %}" class="text-decoration-none">
+      <i class="bi bi-chat"></i>
+    </a>
+    <a href="{% url 'messages_app:chat' username=publicacion.autor.username %}" class="text-decoration-none">
+      <i class="bi bi-send"></i>
+    </a>
+    <button type="button" class="save-btn ms-auto" data-post-id="{{ publicacion.id }}" data-saved="{% if publicacion.guardado %}true{% else %}false{% endif %}">
+      <i class="bi bi-bookmark{% if publicacion.guardado %}-fill{% endif %} save-icon"></i>
+    </button>
+  </div>
+  <div class="ig-post-caption">
+    <p class="mb-1"><strong class="like-count" data-post-id="{{ publicacion.id }}">{{ publicacion.me_gustas.count }} Me gusta</strong></p>
+    <p class="mb-1"><a href="{% url 'profile:detail' username=publicacion.autor.username %}" class="text-decoration-none text-white fw-semibold">{{ publicacion.autor.username }}</a> {{ publicacion.descripcion|default:'' }}</p>
+  </div>
+  <div class="px-3 pb-2">
+    <a href="{% url 'posts:post:detail' pk=publicacion.pk %}" class="text-muted small text-decoration-none comment-count-link" data-post-id="{{ publicacion.id }}">
+      {% if publicacion.comentarios.count > 0 %}
+        Ver los {{ publicacion.comentarios.count }} comentarios
+      {% else %}
+        Añade un comentario
+      {% endif %}
+    </a>
+    <div class="comment-list mt-1" data-post-id="{{ publicacion.id }}">
+      {% for comentario in publicacion.comentarios.all|slice:":2" %}
+      <p class="mb-1 small"><strong>{{ comentario.usuario.username }}</strong> {{ comentario.texto }}</p>
+      {% endfor %}
+    </div>
+    {% if user.is_authenticated %}
+    <form class="d-flex gap-2 mt-2 comment-form" data-post-id="{{ publicacion.id }}">
+      {% csrf_token %}
+      <input type="text" name="texto" class="ig-input flex-grow-1 border-0" placeholder="Añade un comentario..." required autocomplete="off">
+      <button type="submit" class="btn ig-link bg-transparent border-0 p-0">Publicar</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="ig-time">{{ publicacion.creado|timesince }} AGO</div>
+</div>
+{% empty %}
+<div class="text-center py-5">
+  <i class="bi bi-camera" style="font-size: 3rem; color: var(--ig-muted);"></i>
+  <p class="text-muted mt-3">No hay publicaciones aún.<br><a href="{% url 'posts:post:create' %}" class="ig-link">Sube la primera foto</a></p>
+</div>
+{% endfor %}
+
+{% else %}
+<!-- Landing para usuarios no logueados -->
+<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 70vh;">
+  <i class="bi bi-instagram" style="font-size: 5rem; color: var(--ig-muted);"></i>
+  <h2 class="mt-4 mb-2">Bienvenido a Instagram Clone</h2>
+  <p class="text-muted text-center mb-4" style="max-width: 400px;">
+    Regístrate para ver fotos y videos de tus amigos, descubrir nuevas cuentas y compartir tus momentos.
+  </p>
+  <div class="d-flex gap-3">
+    <a href="{% url 'users:login' %}" class="btn ig-btn-primary">Iniciar sesión</a>
+    <a href="{% url 'users:registro' %}" class="btn ig-btn-outline">Crear cuenta</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

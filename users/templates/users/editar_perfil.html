@@ -1,0 +1,75 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Editar perfil - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-center mt-5">
+  <div style="width: 100%; max-width: 470px;">
+    <div class="ig-auth-box text-start w-100">
+      <h5 class="text-center mb-4">Editar perfil</h5>
+
+      {% if form.errors or user_form.errors %}
+        <div class="alert alert-danger small py-2">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}<div>• {{ error }}</div>{% endfor %}
+          {% endfor %}
+          {% for field, errors in user_form.errors.items %}
+            {% for error in errors %}<div>• {{ field }}: {{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <h6 class="text-muted mb-2" style="font-size: 0.8rem;">INFORMACIÓN PERSONAL</h6>
+        <div class="mb-2">
+          <label class="form-label small">Nombre de usuario</label>
+          <input type="text" name="username" class="ig-input" value="{{ user_form.username.value|default:request.user.username }}" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Email</label>
+          <input type="email" name="email" class="ig-input" value="{{ user_form.email.value|default:request.user.email }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Nombre</label>
+          <input type="text" name="first_name" class="ig-input" value="{{ user_form.first_name.value|default:request.user.first_name }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Apellidos</label>
+          <input type="text" name="last_name" class="ig-input" value="{{ user_form.last_name.value|default:request.user.last_name }}">
+        </div>
+
+        <h6 class="text-muted mb-2 mt-4" style="font-size: 0.8rem;">PERFIL</h6>
+        <div class="mb-3">
+          <label class="form-label small">Foto de perfil</label>
+          {% if object.foto %}
+            <div class="mb-2">
+              <img src="{{ object.foto.url }}" class="ig-avatar" style="width: 56px; height: 56px;">
+            </div>
+          {% endif %}
+          <input type="file" name="foto" class="ig-input" accept="image/*">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Biografía</label>
+          <textarea name="biografia" rows="3" class="ig-input">{{ object.biografia|default:'' }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Sitio web</label>
+          <input type="url" name="sitio_web" class="ig-input" value="{{ object.sitio_web|default:'' }}">
+        </div>
+
+        <button type="submit" class="btn ig-btn-primary w-100">Guardar cambios</button>
+        <a href="{% url 'profile:detail' username=request.user.username %}" class="btn ig-btn-outline w-100 mt-2">Cancelar</a>
+      </form>
+
+      <div class="border-top my-3" style="border-color: var(--ig-border) !important;"></div>
+
+      <div class="d-flex flex-column gap-2">
+        <a href="{% url 'users:cambiar_password' %}" class="btn ig-btn-outline w-100">Cambiar contraseña</a>
+        <a href="{% url 'users:eliminar_cuenta' %}" class="btn btn-outline-danger w-100">Eliminar cuenta</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

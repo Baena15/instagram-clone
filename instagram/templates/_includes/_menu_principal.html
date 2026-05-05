@@ -1,0 +1,87 @@
+<nav class="ig-sidebar">
+  <a href="{% url 'core:home' %}" class="logo">Instagram</a>
+
+  {% if user.is_authenticated %}
+  <div class="d-flex align-items-center gap-3 px-3 pb-3 mb-2" style="border-bottom: 1px solid var(--ig-border);">
+    {% if user.perfil.foto %}
+    <img src="{{ user.perfil.foto.url }}" class="ig-avatar" style="width: 40px; height: 40px;" alt="{{ user.username }}">
+    {% else %}
+    <div class="ig-avatar bg-secondary" style="width: 40px; height: 40px;"></div>
+    {% endif %}
+    <div>
+      <div class="fw-semibold small">{{ user.username }}</div>
+      <div class="text-muted" style="font-size: 0.7rem;">Sesión activa</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <a href="{% url 'core:home' %}" class="ig-nav-item">
+    <i class="bi bi-house-door-fill"></i>
+    <span>Inicio</span>
+  </a>
+
+  {% if user.is_authenticated %}
+  <a href="{% url 'profile:buscar' %}" class="ig-nav-item">
+    <i class="bi bi-search"></i>
+    <span>Buscar</span>
+  </a>
+
+  <a href="{% url 'posts:post:list' %}" class="ig-nav-item">
+    <i class="bi bi-compass"></i>
+    <span>Explorar</span>
+  </a>
+
+  <a href="{% url 'profile:notificaciones' %}" class="ig-nav-item">
+    <i class="bi bi-heart"></i>
+    <span>Notificaciones</span>
+    {% if notificaciones_count > 0 %}
+      <span class="ig-nav-badge">{{ notificaciones_count }}</span>
+    {% endif %}
+  </a>
+
+  <a href="{% url 'messages_app:inbox' %}" class="ig-nav-item">
+    <i class="bi bi-send"></i>
+    <span>Mensajes</span>
+    {% with total_mensajes=mensajes_no_leidos_count|add:solicitudes_count %}
+    {% if total_mensajes > 0 %}
+      <span class="ig-nav-badge">{{ total_mensajes }}</span>
+    {% endif %}
+    {% endwith %}
+  </a>
+
+  <a href="{% url 'posts:post:create' %}" class="ig-nav-item">
+    <i class="bi bi-plus-square"></i>
+    <span>Crear</span>
+  </a>
+
+  <a href="{% url 'profile:detail' username=user.username %}" class="ig-nav-item">
+    {% if user.perfil.foto %}
+      <img src="{{ user.perfil.foto.url }}" alt="{{ user.username }}">
+    {% else %}
+      <div class="ig-avatar bg-secondary"></div>
+    {% endif %}
+    <span>Perfil</span>
+  </a>
+  {% endif %}
+
+  <div style="margin-top: auto;">
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'users:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="ig-nav-item bg-transparent border-0 w-100 text-start">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Salir ({{ user.username }})</span>
+      </button>
+    </form>
+    {% else %}
+    <a href="{% url 'users:login' %}" class="ig-nav-item">
+      <i class="bi bi-box-arrow-in-right"></i>
+      <span>Iniciar sesión</span>
+    </a>
+    <a href="{% url 'users:registro' %}" class="ig-nav-item">
+      <i class="bi bi-person-plus"></i>
+      <span>Registrarse</span>
+    </a>
+    {% endif %}
+  </div>
+</nav>

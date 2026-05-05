@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Contacto - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-center mt-5">
+  <div class="ig-auth-box text-start w-100" style="max-width: 400px;">
+    <h5 class="text-center mb-4">Contacto</h5>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label small">Nombre</label>
+        <input type="text" name="nombre" class="ig-input" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Email</label>
+        <input type="email" name="email" class="ig-input" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Mensaje</label>
+        <textarea name="mensaje" rows="4" class="ig-input" required></textarea>
+      </div>
+      <button type="submit" class="btn ig-btn-primary w-100">Enviar mensaje</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

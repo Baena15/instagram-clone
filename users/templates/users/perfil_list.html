@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Explorar - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="mt-4">
+  <h5 class="mb-4">Sugerencias para ti</h5>
+  {% for perfil in perfiles %}
+  <div class="d-flex align-items-center justify-content-between mb-3 p-3" style="border: 1px solid var(--ig-border); border-radius: 8px;">
+    <div class="d-flex align-items-center gap-3">
+      {% if perfil.foto %}
+      <img src="{{ perfil.foto.url }}" class="ig-avatar" style="width: 44px; height: 44px;" alt="{{ perfil.usuario.username }}">
+      {% else %}
+      <div class="ig-avatar bg-secondary" style="width: 44px; height: 44px;"></div>
+      {% endif %}
+      <div>
+        <a href="{% url 'profile:detail' username=perfil.usuario.username %}" class="text-decoration-none fw-semibold text-white">
+          {{ perfil.usuario.username }}
+        </a>
+        <p class="text-muted small mb-0">{{ perfil.usuario.publicaciones.count }} publicaciones</p>
+      </div>
+    </div>
+    <a href="{% url 'profile:detail' username=perfil.usuario.username %}" class="btn ig-btn-primary btn-sm">Seguir</a>
+  </div>
+  {% empty %}
+  <p class="text-muted text-center py-5">No hay usuarios registrados.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Iniciar sesión - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="ig-auth-box">
+    <h1 class="brand">Instagram</h1>
+
+    {% if form.errors %}
+      <div class="alert alert-danger text-start small py-2">
+        Tu nombre de usuario y contraseña no coinciden. Inténtalo de nuevo.
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="username" class="ig-input mb-2" placeholder="Teléfono, usuario o correo electrónico" value="{{ form.username.value|default:'' }}" required autofocus>
+      <input type="password" name="password" class="ig-input mb-3" placeholder="Contraseña" required>
+      <button type="submit" class="btn ig-btn-primary w-100">Iniciar sesión</button>
+    </form>
+    <div class="ig-auth-sep"><span>O</span></div>
+    <p class="text-muted small mb-0">¿Olvidaste la contraseña?</p>
+  </div>
+  <div class="ig-auth-box">
+    <p class="mb-0">¿No tienes una cuenta? <a href="{% url 'users:registro' %}" class="ig-link">Regístrate</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+
+{% block head_title %}Notificaciones - Instagram{% endblock %}
+
+{% block page_content %}
+<div class="mt-4">
+  <h5 class="fw-semibold mb-4">Notificaciones</h5>
+  {% for n in notificaciones %}
+  <div class="d-flex align-items-center gap-3 mb-3 p-3" style="border: 1px solid var(--ig-border); border-radius: 8px;">
+    {% if n.emisor and n.emisor.perfil.foto %}
+    <img src="{{ n.emisor.perfil.foto.url }}" class="ig-avatar" style="width: 44px; height: 44px;" alt="{{ n.emisor.username }}">
+    {% else %}
+    <div class="ig-avatar bg-secondary" style="width: 44px; height: 44px;"></div>
+    {% endif %}
+    <div class="flex-grow-1">
+      <p class="mb-0 small">
+        <strong>{{ n.emisor.username|default:"Sistema" }}</strong> {{ n.texto }}
+        <span class="text-muted" style="font-size: 0.7rem;">{{ n.creado|timesince }}</span>
+      </p>
+    </div>
+    {% if n.publicacion %}
+    <a href="{% url 'posts:post:detail' pk=n.publicacion.pk %}" class="btn ig-btn-primary btn-sm">Ver</a>
+    {% elif n.tipo == "follow" %}
+    <a href="{% url 'profile:detail' username=n.emisor.username %}" class="btn ig-btn-primary btn-sm">Ver perfil</a>
+    {% elif n.tipo == "message" %}
+    <a href="{% url 'messages_app:chat' username=n.emisor.username %}" class="btn ig-btn-primary btn-sm">Responder</a>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-bell" style="font-size: 3rem;"></i>
+    <p class="mt-3">No tienes notificaciones.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
